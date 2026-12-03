@@ -3,12 +3,10 @@
 class Config
 {
     public function __construct(
-        public readonly string $applicationId,
-        public readonly string $privateKey,
-        public readonly string $owner,
-        public readonly string $repository,
-        public readonly string $workflowPath,
-        public readonly string $ref
+        public readonly string $cloudflareApiToken,
+        public readonly string $cloudflareAccountId,
+        public readonly string $cloudflareProjectName,
+        public readonly string $cloudflareDeployHook
     ) {
     }
 
@@ -16,22 +14,17 @@ class Config
     {
         if (
             self::hasConstants([
-                "GRRR_WORDPRESS_PUBLISH_APPLICATION_ID",
-                "GRRR_WORDPRESS_PUBLISH_PRIVATE_KEY",
-                "GRRR_WORDPRESS_PUBLISH_WORKFLOW",
-                "GRRR_WORDPRESS_PUBLISH_OWNER",
-                "GRRR_WORDPRESS_PUBLISH_REPOSITORY",
+                "ENGELSWOORD_WORDPRESS_PUBLISH_CLOUDFLARE_API_TOKEN",
+                "ENGELSWOORD_WORDPRESS_PUBLISH_CLOUDFLARE_ACCOUNT_ID",
+                "ENGELSWOORD_WORDPRESS_PUBLISH_CLOUDFLARE_PROJECT_NAME",
+                "ENGELSWOORD_WORDPRESS_PUBLISH_CLOUDFLARE_DEPLOY_HOOK",
             ])
         ) {
             return new self(
-                constant("GRRR_WORDPRESS_PUBLISH_APPLICATION_ID"),
-                constant("GRRR_WORDPRESS_PUBLISH_PRIVATE_KEY"),
-                constant("GRRR_WORDPRESS_PUBLISH_OWNER"),
-                constant("GRRR_WORDPRESS_PUBLISH_REPOSITORY"),
-                constant("GRRR_WORDPRESS_PUBLISH_WORKFLOW"),
-                defined("GRRR_WORDPRESS_PUBLISH_REF")
-                    ? constant("GRRR_WORDPRESS_PUBLISH_REF")
-                    : ""
+                constant("ENGELSWOORD_WORDPRESS_PUBLISH_CLOUDFLARE_API_TOKEN"),
+                constant("ENGELSWOORD_WORDPRESS_PUBLISH_CLOUDFLARE_ACCOUNT_ID"),
+                constant("ENGELSWOORD_WORDPRESS_PUBLISH_CLOUDFLARE_PROJECT_NAME"),
+                constant("ENGELSWOORD_WORDPRESS_PUBLISH_CLOUDFLARE_DEPLOY_HOOK")
             );
         }
 

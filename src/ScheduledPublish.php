@@ -60,11 +60,12 @@ class ScheduledPublish
     {
         $config = Config::fromConstants();
         $api = new Api(
-            $config->applicationId,
-            $config->privateKey,
-            $config->workflowPath,
-            $config->ref ?: "main",
-            new GitHubApi($config->owner, $config->repository)
+            new CloudflareApi(
+                $config->cloudflareApiToken,
+                $config->cloudflareAccountId,
+                $config->cloudflareProjectName,
+                $config->cloudflareDeployHook
+            )
         );
 
         $deployed = $api->deploy(null);

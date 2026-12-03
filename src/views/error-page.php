@@ -1,4 +1,4 @@
-<div class="wrap github-deploy-page js-github-deploy">
+<div class="wrap cloudflare-deploy-page js-cloudflare-deploy">
     <!-- see https://wordpress.stackexchange.com/a/220735 -->
     <h2 style="display: none;"></h2>
 
