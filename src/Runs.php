@@ -2,10 +2,10 @@
 
 final class Runs
 {
-    public static function createFromGitHubResponse(array $response): self
+    public static function createFromCloudflareResponse(array $response): self
     {
         $runs = array_map(function (array $data) {
-            return Run::createFromGitHubResponse($data);
+            return Run::createFromCloudflareResponse($data);
         }, $response);
         return new self($runs);
     }
@@ -18,9 +18,7 @@ final class Runs
     }
 
     /**
-     * Get the run that was started most recently. GitHub can change the
-     * `updated_at` of old runs long after they finished, so that field can not
-     * be used to determine the last run.
+     * Get the deployment that was started most recently.
      */
     public function getLastRun(): ?Run
     {

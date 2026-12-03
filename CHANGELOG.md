@@ -22,7 +22,7 @@
 
 Add support for other GitHub organizations then `grrr-amsterdam`.
 
-- Add `GRRR_WORDPRESS_PUBLISH_OWNER` and `GRRR_WORDPRESS_PUBLISH_REPOSITORY` constants
+- Add `ENGELSWOORD_WORDPRESS_PUBLISH_OWNER` and `ENGELSWOORD_WORDPRESS_PUBLISH_REPOSITORY` constants
 - Remove hard coded grrr-amsterdam GitHub owner connection
 - Remove deprecated config vars starting with `GITHUB_DEPLOY_*`
 
