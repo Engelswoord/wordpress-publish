@@ -1,5 +1,5 @@
 {
-  "name": "grrr-amsterdam/wordpress-publish",
+  "name": "engelswoord/wordpress-publish",
   "description": "Allow publishing Next.js frontend from WordPress",
   "type": "wordpress-plugin",
   "autoload": {
@@ -9,8 +9,8 @@
   },
   "authors": [
     {
-      "name": "Ramiro Hammen",
-      "email": "ramiro@grrr.nl"
+      "name": "Peter",
+      "email": "peter@eenengelswoord.nl"
     }
   ],
   "require": {

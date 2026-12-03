@@ -1,4 +1,4 @@
-<div class="wrap github-deploy-page js-github-deploy">
+<div class="wrap cloudflare-deploy-page js-cloudflare-deploy">
 
     <!-- see https://wordpress.stackexchange.com/a/220735 -->
     <h2 style="display: none;"></h2>
@@ -15,7 +15,7 @@
             <div class="wp-clearfix" style="margin-bottom: 15px;">
                 <form
                     class="alignleft"
-                    data-type="github-deploy-form"
+                    data-type="cloudflare-deploy-form"
                     action="<?= $forms["deploy"]->action ?>"
                     method="<?= $forms["deploy"]->method ?>"
                     style="margin-right: 10px;"
@@ -32,7 +32,7 @@
             <div class="wp-clearfix" style="margin-bottom: 15px; display: none;">
                 <form
                     class="alignleft"
-                    data-type="github-poll-form"
+                    data-type="cloudflare-poll-form"
                     action="<?= $forms["poll"]->action ?>"
                     method="<?= $forms["poll"]->method ?>"
                     style="margin-right: 10px;"

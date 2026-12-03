@@ -1,10 +1,12 @@
 # WordPress Publish
 
-Allows cms users to publish Next.js frontend from WordPress.
+Allows CMS users to publish a Next.js frontend from WordPress using Cloudflare Pages.
 
-It does so by providing an api to trigger a certain github action. This action will then build and deploy the frontend.
+The plugin reads the current production deployment status from the Cloudflare Pages API and triggers new builds through a Cloudflare Pages deploy hook.
 
-The frontend deploy is also triggered the moment a scheduled post is meant to be published, as set in the WordPress admin.
+The frontend deploy is also triggered when a scheduled post is published in WordPress.
+
+Based on the GitHub Actions plugin from grrr-amsterdam/wordpress-publish
 
 ## Installation via Composer
 
@@ -16,7 +18,7 @@ First, add the `repositories` directive to your `composer.json`:
 "repositories": [
     {
         "type": "vcs",
-        "url": "https://github.com/grrr-amsterdam/wordpress-publish"
+        "url": "https://github.com/engelswoord/wordpress-publish"
     }
 ]
 ```
@@ -24,18 +26,28 @@ First, add the `repositories` directive to your `composer.json`:
 Second, require this package in your project:
 
 ```sh
-composer require grrr-amsterdam/wordpress-publish
+composer require engelswoord/wordpress-publish
 ```
 
-Make sure to add the API URL from the redirects by defining some required constants (these should be secret, so don't add the values to your repository):
+Configure a Cloudflare API token with **Pages Read** permission for the account containing your Pages project. In the Cloudflare dashboard, create a deploy hook for the production branch under your Pages project's **Settings > Build**. Define the following constants in your WordPress configuration (do not commit their values to your repository):
 
 ```php
-define("GRRR_WORDPRESS_PUBLISH_APPLICATION_ID", "your-application-id");
-define("GRRR_WORDPRESS_PUBLISH_PRIVATE_KEY", "secret-private-key-rsa-key");
-define("GRRR_WORDPRESS_PUBLISH_OWNER", "norday-agency");
-define("GRRR_WORDPRESS_PUBLISH_REPOSITORY", "your-repository");
-define("GRRR_WORDPRESS_PUBLISH_WORKFLOW", "publish-production.yml");
-
-# Optionally:
-define("GRRR_WORDPRESS_PUBLISH_REF", "branch or tag name"); # Defaults to 'main'
+define(
+  "ENGELSWOORD_WORDPRESS_PUBLISH_CLOUDFLARE_API_TOKEN",
+  "your-cloudflare-api-token"
+);
+define(
+  "ENGELSWOORD_WORDPRESS_PUBLISH_CLOUDFLARE_ACCOUNT_ID",
+  "your-cloudflare-account-id"
+);
+define(
+  "ENGELSWOORD_WORDPRESS_PUBLISH_CLOUDFLARE_PROJECT_NAME",
+  "your-pages-project-name"
+);
+define(
+  "ENGELSWOORD_WORDPRESS_PUBLISH_CLOUDFLARE_DEPLOY_HOOK",
+  "https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/your-hook-id"
+);
 ```
+
+The API token is used to retrieve production deployment status. The deploy hook URL is a secret and is used to start a build; its configured branch determines what Cloudflare Pages builds.

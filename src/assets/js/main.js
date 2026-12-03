@@ -1,10 +1,12 @@
 const Deployer = ($) => {
-  const PAGE_SELECTOR = ".js-github-deploy";
+  const PAGE_SELECTOR = ".js-cloudflare-deploy";
 
   const $page = $(PAGE_SELECTOR);
-  const $deployForm = $page.find(`form[data-type="github-deploy-form"]`);
-  const $pollForm = $page.find(`form[data-type="github-poll-form"]`);
+  const $deployForm = $page.find(`form[data-type="cloudflare-deploy-form"]`);
+  const $pollForm = $page.find(`form[data-type="cloudflare-poll-form"]`);
   const $messageContainer = $page.find(`div[data-type="status"]`);
+  let latestDeploymentId = null;
+  let waitingForDeployment = false;
 
   function setMessageType(status, conclusion) {
     if (isReady(status) && !hasFailed(conclusion)) {
@@ -36,11 +38,11 @@ const Deployer = ($) => {
   };
 
   const hasFailed = (conclusion) => {
-    return conclusion === "failure";
+    return conclusion !== "success";
   };
 
   const isPublishing = (status) => {
-    return status !== "completed" && status !== "canceled";
+    return status !== "completed";
   };
 
   const isReady = (status) => {
@@ -51,8 +53,14 @@ const Deployer = ($) => {
     if (isReady(status) && !hasFailed(conclusion)) {
       return "Publication successful";
     }
-    if (isReady(status) && hasFailed(conclusion)) {
+    if (isReady(status) && conclusion === "failure") {
       return "Publication failed";
+    }
+    if (isReady(status) && conclusion === "canceled") {
+      return "Publication canceled";
+    }
+    if (isReady(status) && conclusion === "skipped") {
+      return "Publication skipped";
     }
     if (isPublishing(status)) {
       return "Publication in progress";
@@ -77,10 +85,17 @@ const Deployer = ($) => {
   };
 
   const renderError = (error) => {
-    $messageContainer.html(`
-      <p>Error: ${error}</p>
-    `);
+    $messageContainer.empty().append($("<p>").text(`Error: ${error}`));
     setMessageType("error");
+  };
+
+  const renderWaiting = () => {
+    $messageContainer.html(
+      "<p>Waiting for Cloudflare to start the deployment...</p>",
+    );
+    $messageContainer.removeClass("error");
+    $messageContainer.removeClass("notice-success");
+    $messageContainer.addClass("notice-info");
   };
 
   const post = (form) => {
@@ -94,11 +109,12 @@ const Deployer = ($) => {
       })
         .done(resolve)
         .fail((response) => {
-          reject(
-            response.responseJSON
+          reject({
+            message: response.responseJSON
               ? response.responseJSON.message
               : response.statusText,
-          );
+            status: response.status,
+          });
         });
     });
   };
@@ -115,24 +131,39 @@ const Deployer = ($) => {
 
   const poll = () => {
     return post($pollForm)
-      .then(({ status, updated_at, conclusion }) => {
-        renderMessage(status, updated_at, conclusion);
-        if (!isPublishing(status)) {
-          enableForm($deployForm);
+      .then(({ id, status, updated_at, conclusion }) => {
+        if (waitingForDeployment && id === latestDeploymentId) {
+          renderWaiting();
+        } else {
+          waitingForDeployment = false;
+          latestDeploymentId = id;
+          renderMessage(status, updated_at, conclusion);
+          if (!isPublishing(status)) {
+            enableForm($deployForm);
+          }
         }
         setTimeout(poll, 5000);
       })
       .catch((error) => {
-        renderError(error);
+        renderError(error.message);
+        if (error.status === 404) {
+          if (!waitingForDeployment) {
+            enableForm($deployForm);
+          }
+          setTimeout(poll, 5000);
+        }
       });
   };
 
   const deploy = () => {
     disableForm($deployForm);
     return post($deployForm)
-      .then(poll)
+      .then(() => {
+        waitingForDeployment = true;
+        return poll();
+      })
       .catch((error) => {
-        renderError(error);
+        renderError(error.message);
         enableForm($deployForm);
       });
   };

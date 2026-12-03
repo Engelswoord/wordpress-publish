@@ -2,8 +2,6 @@
 
 namespace Grrr\WordpressPublish;
 
-use DateTime;
-use Grrr\WordpressPublish\Run;
 use Grrr\WordpressPublish\ValueObjects\RestRoute;
 use WP_Error;
 use WP_REST_Request;
@@ -28,23 +26,13 @@ class Api
         ],
     ];
 
-    const TRANSIENT_NAME_ACCESS_TOKEN = "wordpress-publish-access-token";
-
-    private JWT $jwt;
-
     /**
      * @var array<RestRoute>
      */
     private $routes = [];
 
-    public function __construct(
-        string $applicationId,
-        string $privateKey,
-        private string $workflowPath,
-        private string $ref,
-        private GitHubApi $githubApi
-    ) {
-        $this->jwt = new JWT($privateKey, $applicationId);
+    public function __construct(private CloudflareApi $cloudflareApi)
+    {
         $this->routes = array_map(
             fn($endpoint) => new RestRoute($endpoint),
             self::ROUTES
@@ -79,29 +67,21 @@ class Api
 
     /**
      * @param WP_REST_Request<array>|null $request
-     * @return WP_REST_Response|WP_Error
+     * @return WP_REST_Response|WP_Error|Run
      */
     public function poll_status(
         ?WP_REST_Request $request = null
     ): WP_REST_Response|WP_Error|Run {
-        $accessToken = $this->getGitHubAccessToken();
-        if ($accessToken instanceof WP_Error) {
-            return $accessToken;
+        $deployments = $this->cloudflareApi->getDeployments();
+        if ($deployments instanceof WP_Error) {
+            return $deployments;
         }
 
-        $workflowRuns = $this->githubApi->getRuns(
-            $accessToken,
-            $this->workflowPath
-        );
-        if ($workflowRuns instanceof WP_Error) {
-            return $workflowRuns;
-        }
-
-        $runs = Runs::createFromGitHubResponse($workflowRuns);
+        $runs = Runs::createFromCloudflareResponse($deployments);
 
         $lastRun = $runs->getLastRun();
         if (!$lastRun) {
-            return new WP_Error(404, "No runs found.");
+            return new WP_Error(404, "No deployments found.");
         }
 
         if ($request) {
@@ -112,24 +92,17 @@ class Api
 
     /**
      * @param WP_REST_Request<array>|null $request
-     * @return WP_REST_Response|WP_Error
+     * @return WP_REST_Response|WP_Error|array
      */
     public function deploy(
         ?WP_REST_Request $request
     ): WP_Error|WP_REST_Response|array {
-        $accessToken = $this->getGitHubAccessToken();
-        if ($accessToken instanceof WP_Error) {
-            return $accessToken;
-        }
-        $workflowRuns = $this->githubApi->getRuns(
-            $accessToken,
-            $this->workflowPath
-        );
-        if ($workflowRuns instanceof WP_Error) {
-            return $workflowRuns;
+        $deployments = $this->cloudflareApi->getDeployments();
+        if ($deployments instanceof WP_Error) {
+            return $deployments;
         }
 
-        $runs = Runs::createFromGitHubResponse($workflowRuns);
+        $runs = Runs::createFromCloudflareResponse($deployments);
 
         $lastRun = $runs->getLastRun();
 
@@ -140,11 +113,7 @@ class Api
             return [];
         }
 
-        $deployed = $this->githubApi->dispatchWorkflow(
-            $accessToken,
-            $this->workflowPath,
-            $this->ref
-        );
+        $deployed = $this->cloudflareApi->triggerDeployHook();
 
         if ($deployed instanceof WP_Error) {
             return $deployed;
@@ -154,40 +123,5 @@ class Api
             return new WP_REST_Response([], 200);
         }
         return [];
-    }
-
-    protected function getGitHubAccessToken(): string|WP_Error
-    {
-        /** @var string|false $accessToken */
-        $accessToken = get_transient(self::TRANSIENT_NAME_ACCESS_TOKEN);
-
-        if ($accessToken !== false) {
-            return $accessToken;
-        }
-
-        $installation = $this->githubApi->getInstallation($this->jwt);
-        if ($installation instanceof WP_Error) {
-            return $installation;
-        }
-
-        $accessToken = $this->githubApi->getAccessToken(
-            $this->jwt,
-            $installation["access_tokens_url"]
-        );
-
-        if ($accessToken instanceof WP_Error) {
-            return $accessToken;
-        }
-
-        set_transient(
-            self::TRANSIENT_NAME_ACCESS_TOKEN,
-            $accessToken["token"],
-            (new DateTime($accessToken["expires_at"]))->getTimestamp() -
-                (new DateTime())->getTimestamp()
-        );
-
-        /** @var string $token */
-        $token = $accessToken["token"];
-        return $token;
     }
 }

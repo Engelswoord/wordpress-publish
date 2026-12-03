@@ -2,17 +2,26 @@
 
 final class Run
 {
-    public static function createFromGitHubResponse(array $response): self
+    public static function createFromCloudflareResponse(array $response): self
     {
+        $stageStatus = $response["latest_stage"]["status"];
+        $isComplete = in_array(
+            $stageStatus,
+            ["success", "failure", "canceled", "skipped"],
+            true
+        );
+
         return new self(
-            $response["status"],
-            $response["updated_at"],
-            $response["conclusion"],
-            $response["run_started_at"]
+            $response["id"],
+            $isComplete ? "completed" : "in_progress",
+            $response["modified_on"],
+            $stageStatus,
+            $response["created_on"]
         );
     }
 
     public function __construct(
+        public string $id,
         public string $status,
         public string $updated_at,
         public ?string $conclusion,
@@ -22,6 +31,6 @@ final class Run
 
     public function isPublishing(): bool
     {
-        return $this->status !== "completed" && $this->status !== "canceled";
+        return $this->status !== "completed";
     }
 }

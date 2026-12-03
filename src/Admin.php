@@ -6,8 +6,8 @@ use stdClass;
 
 class Admin
 {
-    const SLUG = "grrr-wordpress-publish";
-    const JS_GLOBAL = "GRRR_WORDPRESS_PUBLISH";
+    const SLUG = "engelswoord-wordpress-publish";
+    const JS_GLOBAL = "engelswoord_WORDPRESS_PUBLISH";
 
     public function __construct(
         private string $basePath,

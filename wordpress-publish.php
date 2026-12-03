@@ -4,8 +4,9 @@
  * WordPress Publish
  *
  * Plugin Name: WordPress Publish
- * Description: Allow starting a GitHub workflow from WordPress
+ * Description: Trigger Cloudflare Pages deployments from WordPress
  * Author:      Ramiro Hammen <ramiro@grrr.nl>
+ * Co-author:   Peter <peter@eenengelswoord.nl>
  * Version:     1.1.3
  */
 
@@ -19,7 +20,7 @@ if (is_readable(__DIR__ . "/vendor/autoload.php")) {
     require __DIR__ . "/vendor/autoload.php";
 }
 
-define("GRRR_WORDPRESS_PUBLISH_PLUGIN_FILE", __FILE__);
+define("ENGELSWOORD_WORDPRESS_PUBLISH_PLUGIN_FILE", __FILE__);
 
 $plugin = new Plugin();
 $plugin->init();

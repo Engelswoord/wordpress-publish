@@ -11,7 +11,7 @@ class Plugin
                 require_once ABSPATH . "wp-admin/includes/plugin.php";
             }
             $plugin_data = get_plugin_data(
-                plugin_file: GRRR_WORDPRESS_PUBLISH_PLUGIN_FILE,
+                plugin_file: ENGELSWOORD_WORDPRESS_PUBLISH_PLUGIN_FILE,
                 markup: true,
                 translate: false
             );
@@ -23,11 +23,12 @@ class Plugin
         // Bootstrap components.
         $config = Config::fromConstants();
         $api = new Api(
-            $config->applicationId,
-            $config->privateKey,
-            $config->workflowPath,
-            $config->ref ?: "main",
-            new GitHubApi($config->owner, $config->repository)
+            new CloudflareApi(
+                $config->cloudflareApiToken,
+                $config->cloudflareAccountId,
+                $config->cloudflareProjectName,
+                $config->cloudflareDeployHook
+            )
         );
         $api->register();
 

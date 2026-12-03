@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.3.0 (Engelswoord)
+
+- Move to Cloudflare
+
 ## 1.1.3
 
 - Fix bug where the status of an old run was shown as the last publish
@@ -22,7 +26,7 @@
 
 Add support for other GitHub organizations then `grrr-amsterdam`.
 
-- Add `GRRR_WORDPRESS_PUBLISH_OWNER` and `GRRR_WORDPRESS_PUBLISH_REPOSITORY` constants
+- Add `ENGELSWOORD_WORDPRESS_PUBLISH_OWNER` and `ENGELSWOORD_WORDPRESS_PUBLISH_REPOSITORY` constants
 - Remove hard coded grrr-amsterdam GitHub owner connection
 - Remove deprecated config vars starting with `GITHUB_DEPLOY_*`
 
